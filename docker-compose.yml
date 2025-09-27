@@ -1,0 +1,23 @@
+services:
+  trainer:
+    build: .
+    image: mistral7b-finetune:latest
+    env_file:
+      - .env
+    working_dir: /workspace
+    volumes:
+      - ./outputs:/workspace/outputs
+      - ./logs:/workspace/logs
+      - ./src:/workspace/src
+      - ~/.cache/huggingface:/workspace/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: ["gpu"]
+    shm_size: "16g"
+    ulimits:
+      stack: 67108864
+      memlock: -1
+    command: >
+      python src/train.py
